@@ -32,6 +32,7 @@
   ],
   "scripts": {
     "build": "vite build",
+    "check:dist-types": "node scripts/check-dist-types.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test",
     "format": "prettier --write 'src/**/*.{js,ts}' 'test/**/*.ts'",
@@ -53,6 +54,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@microsoft/api-extractor": "^7.60.2",
     "@types/react": "^19.3.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
