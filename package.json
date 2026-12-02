@@ -5,19 +5,34 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./vue": {
-      "types": "./dist/vue.d.ts",
-      "import": "./dist/vue.js",
-      "require": "./dist/vue.cjs"
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
     },
     "./react": {
-      "types": "./dist/react.d.ts",
-      "import": "./dist/react.js",
-      "require": "./dist/react.cjs"
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
     },
     "./eslint-preset": {
       "default": "./eslint-preset.js"
@@ -31,7 +46,8 @@
     "eslint-preset.js"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node scripts/emit-cts-types.mjs",
+    "check:dist-types": "node scripts/check-dist-types.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test",
     "format": "prettier --write 'src/**/*.{js,ts}' 'test/**/*.ts'",
@@ -53,6 +69,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@microsoft/api-extractor": "^7.60.2",
     "@types/react": "^19.3.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",

@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [
     dts({
       include: ["src/**/*.ts"],
-      rollupTypes: true,
+      bundleTypes: true,
     }),
   ],
   build: {
