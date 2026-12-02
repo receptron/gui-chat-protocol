@@ -3,6 +3,8 @@
 
 TypeScript type definitions for the GUI Chat Protocol plus lightweight Vue and React adapters. These primitives let you build plugins that expose GUI-capable tool calls to any chat application.
 
+An app built on this protocol is called a **Mulmo App**, and this package is the protocol layer of **MulmoKit**, the toolkit for building them. See [MulmoKit, Mulmo Apps and Hosts](#mulmokit-mulmo-apps-and-hosts).
+
 > Need the narrative overview, motivation, and roadmap? Read the [GUI_CHAT_PROTOCOL.md](spec/GUI_CHAT_PROTOCOL.md) spec.
 
 ## Documentation Map
@@ -131,11 +133,38 @@ An image generation plugin that creates images from text prompts:
 import GenerateImagePlugin from "@mulmochat-plugin/generate-image/vue";
 ```
 
-## Compatible Applications
+## MulmoKit, Mulmo Apps and Hosts
+
+| Term | What it is |
+|------|------------|
+| **Mulmo App** | One app built on this protocol — a spreadsheet, a todo list, a chart, an accounting system. The LLM calls it as a tool, and it answers with a GUI in the chat |
+| **MulmoKit** | The toolkit for building Mulmo Apps: `gui-chat-protocol` (this package, the protocol), [`create-mulmoclaude-plugin`](https://www.npmjs.com/package/create-mulmoclaude-plugin) (the scaffold) and [`@mulmoclaude/core`](https://www.npmjs.com/package/@mulmoclaude/core) (shared building blocks) |
+| **Host** | An application that loads Mulmo Apps, hands their tool definitions to the LLM, and renders their results |
+
+Mulmo Apps used to be called **plugins**, and the code still uses that name: the types (`ToolPlugin`, `ToolPluginCore`), the spec documents and the package names (`@mulmoclaude/<name>-plugin`, `@mulmochat-plugin/*`) are unchanged. In this repository, "plugin" and "Mulmo App" mean the same thing.
+
+Because the protocol is the contract between the two sides, a Mulmo App written once runs in any host below.
+
+### MulmoClaude
+
+An AI assistant that you nurture on your own computer, built on the Claude Code Agent SDK. It is local-first: memories, data and apps stay as plain files in your workspace. Chat summons the right Mulmo App for each task — wiki, spreadsheet, chart, form, 3D — and Claude composes across them.
+
+- **Repository**: [receptron/mulmoclaude](https://github.com/receptron/mulmoclaude)
+- **Install**: `npx mulmoclaude@latest`
+- **Mulmo Apps**: ships many built in (wiki, accounting, chart, form, markdown, HTML, collection …) and loads more from npm at runtime
+
+### MulmoTerminal
+
+A browser terminal grid that runs several Claude Code and Codex sessions side by side and shows which agent needs you. It is local and tmux-backed. The agent in each cell can call Mulmo Apps, so its answers can be a chart, a form or an HTML page rather than only text.
+
+- **Repository**: [receptron/mulmoterminal](https://github.com/receptron/mulmoterminal)
+- **Install**: `npx mulmoterminal@latest`
+- **Mulmo Apps**: ships the `@mulmoclaude/*` set (markdown, form, chart, HTML, collection, accounting, mulmoscript, google …). `npx mulmoterminal@latest plugin add <npm name | github:owner/repo | ./file.tgz>` installs more
+- **Shared with MulmoClaude**: both hosts read the same workspace ledger (`plugins/plugins.json`), so a Mulmo App installed from one is available in the other
 
 ### MulmoChat
 
-A multi-modal voice chat application with comprehensive plugin support:
+A research prototype for chat that is not a text stream: a multi-modal voice chat application in which each kind of answer is a plugin on this protocol.
 
 - **Repository**: [MulmoChat](https://github.com/receptron/MulmoChat)
 - **Features**:
