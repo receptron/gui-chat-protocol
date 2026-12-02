@@ -12,11 +12,15 @@ did not notice: it checks the source, and `tsconfig.json` does not include `vite
 
 - `vite.config.ts`: `bundleTypes: true`.
 - `@microsoft/api-extractor` as a devDependency (the plugin bundles through it).
-- `scripts/check-dist-types.mjs` (`yarn check:dist-types`, run in CI after `yarn build`): compiles a
-  consumer against the built package under `nodenext` and `bundler`, importing from the root, `/vue`
-  and `/react`, and reaching a core member through an adapter.
+- `scripts/emit-cts-types.mjs` (part of `yarn build`): copies each bundled `.d.ts` to a `.d.cts`, and
+  the exports map gives `require` its own `types`. One `.d.ts` for both conditions made CommonJS
+  consumers read ESM declarations ("masquerading as ESM", TS1479 / TS1541 under node16).
+- `scripts/check-dist-types.mjs` (`yarn check:dist-types`, run in CI after `yarn build`): lists every
+  export of each built entry with the TypeScript API and imports all of them by name from an ES
+  module and from a CommonJS module, under `node16`, `nodenext` and `bundler`.
 
 ## Verification
 
-- With `rollupTypes` the check fails; with `bundleTypes` it passes.
+- With `rollupTypes` the check fails; with the old single-`types` exports map it fails (TS1479 /
+  TS1541); with both fixes it passes.
 - `dist/*.d.ts` hold no relative imports outside doc comments.
