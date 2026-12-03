@@ -2,6 +2,8 @@
 
 Step-by-step guide for building a GUI Chat Protocol plugin using the TypeScript primitives exported from this package. Use this after reviewing `spec/GUI_CHAT_PROTOCOL.md` for conceptual grounding and `spec/API_REFERENCE.md` for exact type signatures.
 
+> **Building a Mulmo App for MulmoClaude or MulmoTerminal?** Start from the scaffold instead: `npx create-mulmoclaude-plugin <name>` generates an app in the factory shape (`definePlugin`), which is what those hosts load and what [`PLUGIN_RUNTIME.md`](./PLUGIN_RUNTIME.md) specifies. See [Build a Mulmo App](../README.md#build-a-mulmo-app). The `{ plugin }` default export this page builds is for a host that imports the plugin into its own build; MulmoClaude and MulmoTerminal do not load it from an installed package.
+
 ## Step 1: Define Plugin-Specific Types
 
 ```typescript

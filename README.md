@@ -11,7 +11,9 @@ An app built on this protocol is called a **Mulmo App**, and this package is the
 
 - `README.md` (this file): package usage, exports, and integration guidance
 - `spec/API_REFERENCE.md`: canonical type signatures for core, Vue, and React APIs
-- `spec/CREATING_A_PLUGIN.md`: step-by-step plugin authoring guide
+- `spec/PLUGIN_RUNTIME.md`: the factory shape (`definePlugin`) and the runtime a host hands a Mulmo App — what MulmoClaude and MulmoTerminal load
+- `spec/CREATING_A_PLUGIN.md`: step-by-step guide for the `{ plugin }` object shape, for a host that bundles its plugins
+- `spec/AI_NATIVE_BUSINESS_APP_ARCHITECTURE.md`: how business apps are built from Mulmo Apps
 - `spec/GUI_CHAT_PROTOCOL.md`: high-level protocol design, motivation, and long-form examples
 - `AGENTS.md`: contributor workflow, scripts, and review requirements
 
@@ -95,9 +97,42 @@ import { ToolPluginReact } from "gui-chat-protocol/react";
 
 Detailed type signatures now live in [`spec/API_REFERENCE.md`](spec/API_REFERENCE.md). Keep this README focused on architecture, tooling, and integration guidance.
 
-## Creating a Plugin
+## Build a Mulmo App
 
-A complete walkthrough (types → core plugin → Vue/React wrappers) now lives in [`spec/CREATING_A_PLUGIN.md`](spec/CREATING_A_PLUGIN.md).
+Start from the MulmoKit scaffold, not from an empty folder:
+
+```bash
+npx create-mulmoclaude-plugin my-app        # or @your-scope/my-app
+cd my-app
+yarn install
+yarn build
+```
+
+It creates a working counter app in the **factory shape** — `definePlugin` on the server (`src/index.ts`), the tool definition shared by both sides (`src/definition.ts`) and a `View.vue` card that uses `useRuntime()` — with the build and lint config already set up. Replace the counter with what your app does. The contract it is written against, and every runtime API it may use (`files`, `fetch`, `pubsub`, `log`, `dispatch`, `subscribe`), is in [`spec/PLUGIN_RUNTIME.md`](spec/PLUGIN_RUNTIME.md). The scaffold's own README explains the generated files and how to publish: [create-mulmoclaude-plugin](https://www.npmjs.com/package/create-mulmoclaude-plugin).
+
+### Try it in a host
+
+**MulmoTerminal** — the quickest loop. Ask the agent in any cell to build a Mulmo App with you (or press **Make a plugin** in Settings → Installed plugins). Its `mulmoterminal-plugin-create` skill asks what the app is for, scaffolds it, builds it, installs it into your workspace and calls it so the card opens on the Canvas — and repeats the build and install after every change. By hand, the same install is:
+
+```bash
+npm pack
+npx mulmoterminal@latest plugin add ./my-app-0.1.0.tgz --yes --cwd <your workspace>
+```
+
+The running server picks it up without a restart. How an installed app is loaded, called and drawn, and what to check when it does not appear, is in MulmoTerminal's [Plugin development guide](https://www.mulmoterminal.com/guide/en/plugin-development.html).
+
+**MulmoClaude** — load the project folder directly while you work on it:
+
+```bash
+yarn dev                                   # terminal A: rebuild dist/ on every save
+mulmoclaude --dev-plugin /abs/path/to/my-app   # terminal B
+```
+
+Edits to the card reload in the browser; a change to `src/index.ts` needs a restart of `mulmoclaude`.
+
+### The `{ plugin }` object shape
+
+The examples below and MulmoChat use a different shape: a default export `{ plugin }` whose `plugin` carries `toolDefinition`, `execute(context, args)` and `viewComponent` / `previewComponent`. It is for a host that imports the plugin into its own build, as in [Building Your Own Application](#building-your-own-application). MulmoClaude and MulmoTerminal do **not** load it from an installed package: an installed app must be in the factory shape, or export `TOOL_DEFINITION` and a handler named after the tool as top-level named exports ([`spec/PLUGIN_RUNTIME.md` → Backward compatibility](spec/PLUGIN_RUNTIME.md#backward-compatibility)). The walkthrough for the object shape (types → core plugin → Vue/React wrappers) is in [`spec/CREATING_A_PLUGIN.md`](spec/CREATING_A_PLUGIN.md).
 
 ## Example Implementations
 

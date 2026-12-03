@@ -1,6 +1,6 @@
 # Plugin Runtime API (v0.3+)
 
-This document describes the **factory-shape plugin contract** introduced in `gui-chat-protocol@0.3.0`. It supplements [`GUI_CHAT_PROTOCOL.md`](./GUI_CHAT_PROTOCOL.md) (which covers the wire-level tool-calling protocol) and [`CREATING_A_PLUGIN.md`](./CREATING_A_PLUGIN.md) (which covers the legacy `(context, args)` plugin shape).
+This document describes the **factory-shape plugin contract** introduced in `gui-chat-protocol@0.3.0`. It supplements [`GUI_CHAT_PROTOCOL.md`](./GUI_CHAT_PROTOCOL.md) (which covers the wire-level tool-calling protocol) and [`CREATING_A_PLUGIN.md`](./CREATING_A_PLUGIN.md) (which covers the `{ plugin }` object a host bundles into its own build — not one of the two shapes a runtime loader accepts, see [Backward compatibility](#backward-compatibility)).
 
 The factory shape is **opt-in**. Existing plugins built against the legacy shape continue to work without changes — the host's runtime loader detects which shape a plugin uses and dispatches accordingly.
 
@@ -328,6 +328,6 @@ The factory shape is the **recommended** form for new plugins.
 ## See also
 
 - [`GUI_CHAT_PROTOCOL.md`](./GUI_CHAT_PROTOCOL.md) — wire-level tool-calling protocol
-- [`CREATING_A_PLUGIN.md`](./CREATING_A_PLUGIN.md) — legacy plugin shape walkthrough
+- [`CREATING_A_PLUGIN.md`](./CREATING_A_PLUGIN.md) — the `{ plugin }` object shape, for a host that bundles its plugins
 - [`API_REFERENCE.md`](./API_REFERENCE.md) — full API reference
 - [receptron/mulmoclaude#1110](https://github.com/receptron/mulmoclaude/issues/1110) — host-side spec, motivation, threat model, migration plan
