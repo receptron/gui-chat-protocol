@@ -18,6 +18,9 @@ fail() {
   exit 1
 }
 
+# yarn v1 exports npm_config_registry=registry.yarnpkg.com to scripts, where the npm login does not apply.
+registry="https://registry.npmjs.org/"
+
 name=$(node -p 'require("./package.json").name')
 version=$(node -p 'require("./package.json").version')
 echo "Releasing ${name}@${version}"
@@ -28,7 +31,7 @@ git fetch --quiet origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] ||
   fail "main is not level with origin/main (git pull)"
 
-if npm view "${name}@${version}" version >/dev/null 2>&1; then
+if npm view --registry "${registry}" "${name}@${version}" version >/dev/null 2>&1; then
   fail "${name}@${version} is already on npm; bump \"version\" in package.json"
 fi
 grep -qE "^## ${version//./\\.}( |$)" docs/ChangeLog.md ||
@@ -36,7 +39,7 @@ grep -qE "^## ${version//./\\.}( |$)" docs/ChangeLog.md ||
 if git rev-parse --quiet --verify "refs/tags/v${version}" >/dev/null; then
   fail "the tag v${version} exists already"
 fi
-npm whoami >/dev/null 2>&1 || fail "not logged in to npm (npm login)"
+npm whoami --registry "${registry}" >/dev/null 2>&1 || fail "not logged in to npm (npm login)"
 
 echo "Checking (as CI does)…"
 yarn install --frozen-lockfile --silent
@@ -52,7 +55,7 @@ echo
 read -r -p "Publish ${name}@${version} to npm? [y/N] " answer
 [ "${answer}" = "y" ] || [ "${answer}" = "Y" ] || fail "not published"
 
-npm publish
+npm publish --registry "${registry}"
 git tag "v${version}"
 git push --quiet origin "v${version}"
 echo "Published ${name}@${version} and pushed the tag v${version}."
