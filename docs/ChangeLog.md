@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.3.1 — 2026-12-05
+
+Fix release: the published type declarations resolve again. No runtime code changes.
+
+- **Type declarations are bundled again** ([#42](https://github.com/receptron/gui-chat-protocol/issues/42), [#44](https://github.com/receptron/gui-chat-protocol/pull/44)).
+  Since the `vite-plugin-dts` v5 upgrade, `2.3.0` shipped one `.d.ts` per source file with
+  extensionless relative imports (`export * from './types'`). Under `moduleResolution: "node16"` /
+  `"nodenext"` TypeScript refuses those, so every export of the package read as missing. v5
+  renamed `rollupTypes` to `bundleTypes` and ignores the old name; the build now sets
+  `bundleTypes: true` and emits a single bundled declaration per entry (root, `/vue`, `/react`).
+- **CommonJS consumers get their own declarations.** Each bundled `.d.ts` is also emitted as a
+  `.d.cts`, and the `exports` map now nests `types` under `import` and `require`. A `require`
+  consumer no longer reads ESM declarations ("masquerading as ESM", TS1479 / TS1541 under
+  `node16`). This predates the v5 upgrade.
+- **Checked in CI:** `yarn check:dist-types` lists every export of each built entry and imports
+  all of them by name from an ES module and a CommonJS module, under `node16`, `nodenext` and
+  `bundler` (ESM only).
+- Docs: the README explains MulmoKit, Mulmo Apps and the MulmoClaude / MulmoTerminal hosts
+  ([#46](https://github.com/receptron/gui-chat-protocol/pull/46)) and how to build a Mulmo App and
+  try it in a host ([#49](https://github.com/receptron/gui-chat-protocol/pull/49)).
+- Internal: devDependency refreshes ([#41](https://github.com/receptron/gui-chat-protocol/pull/41),
+  [#43](https://github.com/receptron/gui-chat-protocol/pull/43),
+  [#50](https://github.com/receptron/gui-chat-protocol/pull/50),
+  [#51](https://github.com/receptron/gui-chat-protocol/pull/51)). There are no runtime
+  `dependencies`, and `peerDependencies` (`react`, `vue`) are unchanged.
+
 ## 2.3.0 — 2026-09-30
 
 Additive; nothing existing changes.
