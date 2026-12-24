@@ -69,20 +69,20 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@microsoft/api-extractor": "^7.60.2",
-    "@types/react": "^19.3.3",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
-    "globals": "^17.15.0",
-    "knip": "^6.51.1",
-    "prettier": "^3.10.2",
+    "@microsoft/api-extractor": "^7.61.2",
+    "@types/react": "^19.3.4",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "knip": "^6.58.0",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.1",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
     "vite-plugin-dts": "^5.1.2",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "keywords": [
     "gui-chat",
@@ -96,5 +96,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/receptron/gui-chat-protocol.git"
+  },
+  "resolutions": {
+    "semver": "^7.8.6"
   }
 }
