@@ -12,7 +12,10 @@
 
 import type {
   BrowserPluginRuntime,
+  DataRef,
+  DataRefUse,
   DefaultPluginEndpoints,
+  FileOps,
   PluginRuntime,
   SequenceKeeper,
   SequenceKeeperOptions,
@@ -21,8 +24,15 @@ import type {
   ToolContext,
   ToolContextApp,
   ToolResult,
+  WriteConflictLike,
+  WriteExpectation,
 } from "../../src/vue";
-import { ARTIFACTS_ROOT, useRuntime } from "../../src/vue";
+import {
+  ARTIFACTS_ROOT,
+  isWriteConflictError,
+  useRuntime,
+  WRITE_CONFLICT_ERROR_NAME,
+} from "../../src/vue";
 
 /** True only for types that are mutually identical, not merely assignable. */
 type IsExact<A, B> =
@@ -161,4 +171,50 @@ export type SequenceKeeperIsPinned = Expect<
       userSpokeAt(): number | undefined;
     }
   >
+>;
+
+/**
+ * Data descriptions (2.4). `writeIf` stays optional, so a host without it
+ * still compiles and descriptions are read-only there. Its token is a hash
+ * of stored bytes or "no file", nothing else.
+ */
+export type WriteIfIsPinned = Expect<
+  IsExact<
+    FileOps["writeIf"],
+    | ((
+        rel: string,
+        content: string | Uint8Array,
+        expect: WriteExpectation,
+      ) => Promise<{ sha256: string }>)
+    | undefined
+  >
+>;
+
+export type WriteExpectationIsPinned = Expect<
+  IsExact<WriteExpectation, { sha256: string } | "absent">
+>;
+
+/** A conflict is recognised by name, whichever class or realm threw it. */
+export type WriteConflictNameIsPinned = Expect<
+  IsExact<typeof WRITE_CONFLICT_ERROR_NAME, "WriteConflictError">
+>;
+
+export type IsWriteConflictErrorIsPinned = Expect<
+  IsExact<
+    typeof isWriteConflictError,
+    (error: unknown) => error is WriteConflictLike
+  >
+>;
+
+export type DataRefIsPinned = Expect<
+  IsExact<DataRef, { id: string; path: string }>
+>;
+
+/** A reference, never a render signal: optional, and only these two uses. */
+export type DataRefsIsPinned = Expect<
+  IsExact<ToolResult["dataRefs"], DataRefUse[] | undefined>
+>;
+
+export type DataRefUseIsPinned = Expect<
+  IsExact<DataRefUse, { ref: DataRef; use: "input" | "output" }>
 >;

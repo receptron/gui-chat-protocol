@@ -30,6 +30,7 @@ interface ToolResult<T, J> {
   title?: string;
   updating?: boolean;
   sequence?: SequenceStep | null; // 2.1 — see "Sequences" below
+  dataRefs?: DataRefUse[]; // 2.4 — see "Data references" below
 }
 ```
 
@@ -170,6 +171,26 @@ sequence without a check.
 It asks at most once per step, never after the last step or a step that waits for the user, and
 looks again while the host is busy. The user speaking stops it; a step asked for before the user
 spoke gets instructions to answer them first (`observe` returns them).
+
+### Data references (2.4)
+
+A result can say which datasets in the workspace it read or produced, by reference instead of by value:
+
+```typescript
+interface DataRef {
+  id: string;   // the dataset's id, from its description
+  path: string; // workspace-relative path of its primary file: "artifacts/data/sales.csv"
+}
+
+interface DataRefUse {
+  ref: DataRef;
+  use: "input" | "output";
+}
+```
+
+`dataRefs` never makes a card (`data` stays the only render signal) and is not part of `jsonData`. A host that wants the model to see the refs projects them itself; a host that ignores the field loses nothing else. A tool that takes a dataset declares a `DataRef`-shaped parameter in its own `ToolDefinition`.
+
+Descriptions are written with `FileOps.writeIf` (see [`PLUGIN_RUNTIME.md`](./PLUGIN_RUNTIME.md#writeif-24)). A lost conditional write rejects with an error whose `name` is `"WriteConflictError"`; recognise it with `isWriteConflictError(error)`, not `instanceof`, so a host's own class, a second copy of this package or another realm still counts. `WriteConflictError` is exported for hosts that want a ready class.
 
 ## Input Handlers
 

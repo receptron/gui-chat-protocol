@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.4.0 — 2026-12-30
+
+Additive; nothing existing changes. The host side of data descriptions
+([#57](https://github.com/receptron/gui-chat-protocol/issues/57),
+[#58](https://github.com/receptron/gui-chat-protocol/issues/58)).
+
+- **`FileOps.writeIf`** (optional): write only if the stored file's SHA-256 is the expected one, or
+  the file is absent; resolves with the new hash, rejects with a write conflict otherwise. The host
+  makes it atomic with its own writes to that file. Without it, descriptions are read-only. See
+  [`spec/PLUGIN_RUNTIME.md`](../spec/PLUGIN_RUNTIME.md#writeif-24).
+- **`WriteConflictError`**, **`isWriteConflictError`**, `WRITE_CONFLICT_ERROR_NAME`: the conflict
+  is recognised by its `name`, so a host's own error class, a second copy of this package or another
+  realm still counts.
+- **`ToolResult.dataRefs`** (optional), **`DataRef`**, **`DataRefUse`**: the datasets a call read or
+  produced, by reference. Never a render signal; not part of `jsonData`.
+- The description types and helpers stay in `@gui-chat-plugin/spreadsheet` until a second trial
+  plugin has used them.
+
 ## 2.3.1 — 2026-12-05
 
 Fix release: the published type declarations resolve again. No runtime code changes.

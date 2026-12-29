@@ -112,6 +112,29 @@ export interface ToolResult<T = unknown, J = unknown> {
    * A cancelled result (a repeated or held call) changes nothing either.
    */
   sequence?: SequenceStep | null;
+  /**
+   * Optional (2.4). The datasets this call read (`"input"`) or produced
+   * (`"output"`), by reference. It never makes a card (`data` stays the only
+   * render signal) and is not part of `jsonData`; a host that wants the model
+   * to see refs projects them itself.
+   */
+  dataRefs?: DataRefUse[];
+}
+
+/**
+ * A dataset in the workspace, referred to rather than carried. `id` is the
+ * dataset's id from its description; `path` is the workspace-relative path of
+ * its primary file, the form tools already report (`artifacts/data/sales.csv`).
+ */
+export interface DataRef {
+  id: string;
+  path: string;
+}
+
+/** One entry of `ToolResult.dataRefs`. */
+export interface DataRefUse {
+  ref: DataRef;
+  use: "input" | "output";
 }
 
 /**
