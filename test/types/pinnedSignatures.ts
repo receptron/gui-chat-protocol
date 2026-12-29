@@ -182,12 +182,26 @@ export type WriteIfIsPinned = Expect<
   IsExact<
     Pick<FileOps, "writeIf">,
     {
-      writeIf?(
+      writeIf?: (
         rel: string,
         content: string | Uint8Array,
         expect: WriteExpectation,
-      ): Promise<{ sha256: string }>;
+      ) => Promise<{ sha256: string }>;
     }
+  >
+>;
+
+/** A host must take both expectations: one that cannot create is refused. */
+type HashOnlyWriteIf = (
+  rel: string,
+  content: string | Uint8Array,
+  expect: { sha256: string },
+) => Promise<{ sha256: string }>;
+
+export type HashOnlyHostIsRejected = Expect<
+  IsExact<
+    HashOnlyWriteIf extends NonNullable<FileOps["writeIf"]> ? true : false,
+    false
   >
 >;
 
@@ -209,10 +223,14 @@ export type IsWriteConflictErrorIsPinned = Expect<
   IsExact<typeof isWriteConflictError, (error: unknown) => boolean>
 >;
 
+/** The whole construct signature: `ConstructorParameters` sees only the last overload. */
 export type WriteConflictErrorConstructorIsPinned = Expect<
   IsExact<
-    ConstructorParameters<typeof WriteConflictError>,
-    [rel: string, options?: { cause?: unknown } | undefined]
+    typeof WriteConflictError,
+    {
+      prototype: WriteConflictError;
+      new (rel: string, options?: { cause?: unknown }): WriteConflictError;
+    }
   >
 >;
 

@@ -91,7 +91,7 @@ interface FileOps {
   stat(rel: string): Promise<{ mtimeMs: number; size: number }>;
   exists(rel: string): Promise<boolean>;
   unlink(rel: string): Promise<void>;
-  writeIf?(rel: string, content: string | Uint8Array, expect: { sha256: string } | "absent"): Promise<{ sha256: string }>; // optional, 2.4
+  writeIf?: (rel: string, content: string | Uint8Array, expect: { sha256: string } | "absent") => Promise<{ sha256: string }>; // optional, 2.4
 }
 ```
 

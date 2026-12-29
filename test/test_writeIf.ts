@@ -6,8 +6,9 @@ import { createFakeFiles, sha256Hex } from "./types/fakeFileOps";
 
 // The reference host in `./types/fakeFileOps` run against the contract a
 // plugin relies on: the token is the hash of the stored bytes, a stale or
-// "absent" expectation loses with a recognisable conflict, and of two racing
-// writers on one expectation exactly one wins.
+// "absent" expectation loses with a recognisable conflict, racing creates or
+// racing writes of different bytes on one token have exactly one winner, and
+// storing the same bytes again leaves the token valid.
 
 const PATH = "data/sales.csv.gcmeta.json";
 const FIRST = '{"v":1}';

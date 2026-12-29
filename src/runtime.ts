@@ -58,12 +58,15 @@ export interface FileOps {
    * lock around compare-and-rename in the one process that owns the workspace.
    * Two keys that name the same file are one key here, or the alias is
    * rejected. A host without it leaves data descriptions read-only.
+   *
+   * A property, not a method: method parameters are compared bivariantly, so a
+   * host handling only `{ sha256 }` and never `"absent"` would still compile.
    */
-  writeIf?(
+  writeIf?: (
     rel: string,
     content: string | Uint8Array,
     expect: WriteExpectation,
-  ): Promise<{ sha256: string }>;
+  ) => Promise<{ sha256: string }>;
 }
 
 /**
