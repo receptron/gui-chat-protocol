@@ -91,8 +91,21 @@ interface FileOps {
   stat(rel: string): Promise<{ mtimeMs: number; size: number }>;
   exists(rel: string): Promise<boolean>;
   unlink(rel: string): Promise<void>;
+  writeIf?: (rel: string, content: string | Uint8Array, expect: { sha256: string } | "absent") => Promise<{ sha256: string }>; // optional, 2.4
 }
 ```
+
+### `writeIf` (2.4)
+
+Optional. A write that happens only if the stored file is still the one `expect` names: `{ sha256 }` is the SHA-256 of the stored bytes as 64 lowercase hex digits, `"absent"` means no file. It resolves with the hash of the bytes now stored, which the plugin keeps as the token for its next write. When the stored file does not match, nothing is written and the promise rejects with an error whose `name` is `"WriteConflictError"` (throw `WriteConflictError`, or any error with that name); plugins recognise it with `isWriteConflictError`.
+
+What a host must guarantee:
+
+- The compare and the write are one step with respect to its own `write`, `unlink` and `writeIf` on the same file: for example a per-path lock around compare-and-rename, in the one process that owns the workspace. Racing calls are applied one at a time, each compared with the bytes stored when its turn comes. So of several `"absent"` creates exactly one succeeds, and of several writes of different bytes on one token exactly one succeeds; a write that stores the same bytes again leaves the token valid.
+- Two keys that name the same file (a case-insensitive file system, Unicode normalisation) are one key here and wherever the host reads that file, or the alias is rejected.
+- The token is equality of stored bytes, nothing more: not an mtime, not a version counter.
+
+A host without `writeIf` keeps compiling; plugins then read data descriptions but refuse to write them. `test/types/fakeFileOps.ts` is a reference implementation over an in-memory store.
 
 ### Path conventions
 

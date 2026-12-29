@@ -12,7 +12,10 @@
 
 import type {
   BrowserPluginRuntime,
+  DataRef,
+  DataRefUse,
   DefaultPluginEndpoints,
+  FileOps,
   PluginRuntime,
   SequenceKeeper,
   SequenceKeeperOptions,
@@ -21,8 +24,15 @@ import type {
   ToolContext,
   ToolContextApp,
   ToolResult,
+  WriteExpectation,
 } from "../../src/vue";
-import { ARTIFACTS_ROOT, useRuntime } from "../../src/vue";
+import {
+  ARTIFACTS_ROOT,
+  isWriteConflictError,
+  useRuntime,
+  WRITE_CONFLICT_ERROR_NAME,
+  WriteConflictError,
+} from "../../src/vue";
 
 /** True only for types that are mutually identical, not merely assignable. */
 type IsExact<A, B> =
@@ -161,4 +171,85 @@ export type SequenceKeeperIsPinned = Expect<
       userSpokeAt(): number | undefined;
     }
   >
+>;
+
+/**
+ * Data descriptions (2.4). `writeIf` stays optional, so a host without it
+ * still compiles and descriptions are read-only there. Its token is a hash
+ * of stored bytes or "no file", nothing else.
+ */
+export type WriteIfIsPinned = Expect<
+  IsExact<
+    Pick<FileOps, "writeIf">,
+    {
+      writeIf?: (
+        rel: string,
+        content: string | Uint8Array,
+        expect: WriteExpectation,
+      ) => Promise<{ sha256: string }>;
+    }
+  >
+>;
+
+/** A host must take both expectations: one that cannot create is refused. */
+type HashOnlyWriteIf = (
+  rel: string,
+  content: string | Uint8Array,
+  expect: { sha256: string },
+) => Promise<{ sha256: string }>;
+
+export type HashOnlyHostIsRejected = Expect<
+  IsExact<
+    HashOnlyWriteIf extends NonNullable<FileOps["writeIf"]> ? true : false,
+    false
+  >
+>;
+
+export type WriteExpectationIsPinned = Expect<
+  IsExact<WriteExpectation, { sha256: string } | "absent">
+>;
+
+/** A conflict is recognised by name, whichever class or realm threw it. */
+export type WriteConflictNameIsPinned = Expect<
+  IsExact<typeof WRITE_CONFLICT_ERROR_NAME, "WriteConflictError">
+>;
+
+/**
+ * A plain answer, not a type predicate: an unreadable `name` (a revoked proxy)
+ * gives `false` without proving the value is not a conflict, so a predicate's
+ * false branch would narrow wrongly.
+ */
+export type IsWriteConflictErrorIsPinned = Expect<
+  IsExact<typeof isWriteConflictError, (error: unknown) => boolean>
+>;
+
+/** The whole construct signature: `ConstructorParameters` sees only the last overload. */
+export type WriteConflictErrorConstructorIsPinned = Expect<
+  IsExact<
+    typeof WriteConflictError,
+    {
+      prototype: WriteConflictError;
+      new (rel: string, options?: { cause?: unknown }): WriteConflictError;
+    }
+  >
+>;
+
+export type WriteConflictErrorShapeIsPinned = Expect<
+  IsExact<
+    Pick<WriteConflictError, "name" | "rel">,
+    { readonly name: "WriteConflictError"; readonly rel: string }
+  >
+>;
+
+export type DataRefIsPinned = Expect<
+  IsExact<DataRef, { id: string; path: string }>
+>;
+
+/** A reference, never a render signal: optional, and only these two uses. */
+export type DataRefsIsPinned = Expect<
+  IsExact<Pick<ToolResult, "dataRefs">, { dataRefs?: DataRefUse[] }>
+>;
+
+export type DataRefUseIsPinned = Expect<
+  IsExact<DataRefUse, { ref: DataRef; use: "input" | "output" }>
 >;

@@ -557,6 +557,16 @@ one reply at a time. A host that runs several conversations at once sets
 for the user, per conversation. See [`API_REFERENCE.md`](./API_REFERENCE.md#sequences-21) for the types and the
 wiring.
 
+## Data references (2.4)
+
+Data too large or too structured to carry in a result (a genome, a protein trajectory, a large
+table) stays in a workspace file, and results refer to it. `ToolResult.dataRefs` lists the datasets
+a call read or produced; it never renders a card. A host may offer `FileOps.writeIf`, a write that
+happens only if the stored file is still the one the change was decided on, so two writers never
+overwrite each other's descriptions; without it descriptions are read-only. See
+[`API_REFERENCE.md`](./API_REFERENCE.md#data-references-24) and
+[`PLUGIN_RUNTIME.md`](./PLUGIN_RUNTIME.md#writeif-24).
+
 ## Plugin Runtime API (v0.3+)
 
 `gui-chat-protocol@0.3.0` adds an opt-in factory-shape plugin contract that gives plugins a host-constructed, per-plugin scoped runtime (`pubsub`, `files.{data,config}`, `log`, `fetch`, `locale`, `dispatch`). See [`PLUGIN_RUNTIME.md`](./PLUGIN_RUNTIME.md) for the contract, the type surface, the path-normalisation rules, and the recommended ESLint preset.

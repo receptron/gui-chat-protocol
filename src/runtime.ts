@@ -46,7 +46,34 @@ export interface FileOps {
   exists(rel: string): Promise<boolean>;
   /** Delete a file. No-op if it does not exist. */
   unlink(rel: string): Promise<void>;
+  /**
+   * Optional (2.4). Write only if the stored file is still the one `expect`
+   * names, and resolve with the SHA-256 (64 lowercase hex digits) of the bytes
+   * now stored. Rejects with an error whose `name` is `"WriteConflictError"`
+   * (see `isWriteConflictError`) when the stored bytes' hash differs, or the
+   * file exists when `"absent"` was expected; nothing is written then.
+   *
+   * The host makes the compare and the write one step with respect to its own
+   * `write`, `unlink` and `writeIf` on the same file, for example a per-path
+   * lock around compare-and-rename in the one process that owns the workspace.
+   * Two keys that name the same file are one key here, or the alias is
+   * rejected. A host without it leaves data descriptions read-only.
+   *
+   * A property, not a method: method parameters are compared bivariantly, so a
+   * host handling only `{ sha256 }` and never `"absent"` would still compile.
+   */
+  writeIf?: (
+    rel: string,
+    content: string | Uint8Array,
+    expect: WriteExpectation,
+  ) => Promise<{ sha256: string }>;
 }
+
+/**
+ * What `FileOps.writeIf` expects to find: the SHA-256 (64 lowercase hex digits)
+ * of the stored bytes, or no file at all.
+ */
+export type WriteExpectation = { sha256: string } | "absent";
 
 // ============================================================================
 // Server-side runtime
