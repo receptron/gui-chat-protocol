@@ -28,11 +28,6 @@ export class WriteConflictError extends Error {
   }
 }
 
-/** The part of a write conflict a plugin may rely on, whichever class threw it. */
-export interface WriteConflictLike {
-  readonly name: typeof WRITE_CONFLICT_ERROR_NAME;
-}
-
 function nameOf(value: object): unknown {
   try {
     return Reflect.get(value, "name");
@@ -44,13 +39,12 @@ function nameOf(value: object): unknown {
 /**
  * Whether `error` is a lost conditional write. Decided by `name`, so an error
  * from the host's own class, from another copy of this package or from another
- * realm counts; a throwing `name` getter or a revoked proxy is not a conflict.
- * Functions are read too: one with that `name` matches `WriteConflictLike`, so
- * rejecting it would make the predicate's false branch lie.
+ * realm counts; a function is read like an object. A `name` that cannot be read
+ * (a throwing getter, a revoked proxy) is not a conflict. Returns a plain
+ * `boolean`, not a type predicate: `false` cannot promise the value lacks the
+ * name, so a predicate's false branch would narrow wrongly.
  */
-export function isWriteConflictError(
-  error: unknown,
-): error is WriteConflictLike {
+export function isWriteConflictError(error: unknown): boolean {
   if (typeof error !== "object" && typeof error !== "function") return false;
   if (error === null) return false;
   return nameOf(error) === WRITE_CONFLICT_ERROR_NAME;

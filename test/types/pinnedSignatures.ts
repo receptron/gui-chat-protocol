@@ -24,7 +24,6 @@ import type {
   ToolContext,
   ToolContextApp,
   ToolResult,
-  WriteConflictLike,
   WriteExpectation,
 } from "../../src/vue";
 import {
@@ -32,6 +31,7 @@ import {
   isWriteConflictError,
   useRuntime,
   WRITE_CONFLICT_ERROR_NAME,
+  WriteConflictError,
 } from "../../src/vue";
 
 /** True only for types that are mutually identical, not merely assignable. */
@@ -200,15 +200,26 @@ export type WriteConflictNameIsPinned = Expect<
   IsExact<typeof WRITE_CONFLICT_ERROR_NAME, "WriteConflictError">
 >;
 
-/** Only `name` is promised: a host's own class need carry nothing else. */
-export type WriteConflictLikeIsPinned = Expect<
-  IsExact<WriteConflictLike, { readonly name: "WriteConflictError" }>
+/**
+ * A plain answer, not a type predicate: an unreadable `name` (a revoked proxy)
+ * gives `false` without proving the value is not a conflict, so a predicate's
+ * false branch would narrow wrongly.
+ */
+export type IsWriteConflictErrorIsPinned = Expect<
+  IsExact<typeof isWriteConflictError, (error: unknown) => boolean>
 >;
 
-export type IsWriteConflictErrorIsPinned = Expect<
+export type WriteConflictErrorConstructorIsPinned = Expect<
   IsExact<
-    typeof isWriteConflictError,
-    (error: unknown) => error is WriteConflictLike
+    ConstructorParameters<typeof WriteConflictError>,
+    [rel: string, options?: { cause?: unknown } | undefined]
+  >
+>;
+
+export type WriteConflictErrorShapeIsPinned = Expect<
+  IsExact<
+    Pick<WriteConflictError, "name" | "rel">,
+    { readonly name: "WriteConflictError"; readonly rel: string }
   >
 >;
 
