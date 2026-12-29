@@ -181,6 +181,8 @@ interface DataRef {
   id: string;   // the dataset's id, from its description
   path: string; // workspace-relative path of its primary file: "artifacts/data/sales.csv"
 }
+// `path` is a canonical POSIX relative path: `/` only, no `.`, `..` or empty
+// segments, no leading `/`. A reader rejects anything else.
 
 interface DataRefUse {
   ref: DataRef;

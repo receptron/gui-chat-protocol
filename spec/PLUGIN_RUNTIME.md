@@ -101,8 +101,8 @@ Optional. A write that happens only if the stored file is still the one `expect`
 
 What a host must guarantee:
 
-- The compare and the write are one step with respect to its own `write`, `unlink` and `writeIf` on the same file: for example a per-path lock around compare-and-rename, in the one process that owns the workspace. Of several calls racing on one expectation, exactly one succeeds.
-- Two keys that name the same file (a case-insensitive file system, Unicode normalisation) are one key here, or the alias is rejected.
+- The compare and the write are one step with respect to its own `write`, `unlink` and `writeIf` on the same file: for example a per-path lock around compare-and-rename, in the one process that owns the workspace. Racing calls are applied one at a time, each compared with the bytes stored when its turn comes. So of several `"absent"` creates exactly one succeeds, and of several writes of different bytes on one token exactly one succeeds; a write that stores the same bytes again leaves the token valid.
+- Two keys that name the same file (a case-insensitive file system, Unicode normalisation) are one key here and wherever the host reads that file, or the alias is rejected.
 - The token is equality of stored bytes, nothing more: not an mtime, not a version counter.
 
 A host without `writeIf` keeps compiling; plugins then read data descriptions but refuse to write them. `test/types/fakeFileOps.ts` is a reference implementation over an in-memory store.

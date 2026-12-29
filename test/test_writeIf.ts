@@ -69,3 +69,29 @@ test("of racing writers on one expectation exactly one wins", async () => {
   const winners = outcomes.filter((outcome) => outcome !== "conflict");
   assert.equal(winners.length, 1);
 });
+
+test("of racing writes of different bytes on one token exactly one wins", async () => {
+  const { files } = createFakeFiles();
+  const first = await files.writeIf?.(PATH, FIRST, "absent");
+  assert.ok(first);
+  const outcomes = await Promise.all(
+    Array.from({ length: RACERS }, (_, index) =>
+      writeIfOrConflict(
+        () =>
+          files.writeIf?.(PATH, `{"r":${index}}`, first) ?? Promise.reject(),
+      ),
+    ),
+  );
+  assert.equal(outcomes.filter((outcome) => outcome !== "conflict").length, 1);
+});
+
+test("storing the same bytes again leaves the token valid", async () => {
+  const { files } = createFakeFiles();
+  const first = await files.writeIf?.(PATH, FIRST, "absent");
+  assert.ok(first);
+  const again = await files.writeIf?.(PATH, FIRST, first);
+  assert.equal(again?.sha256, first.sha256);
+  const next = await files.writeIf?.(PATH, SECOND, first);
+  assert.equal(await files.read(PATH), SECOND);
+  assert.notEqual(next?.sha256, first.sha256);
+});

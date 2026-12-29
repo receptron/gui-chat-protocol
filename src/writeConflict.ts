@@ -15,9 +15,11 @@ export const WRITE_CONFLICT_ERROR_NAME = "WriteConflictError";
 export class WriteConflictError extends Error {
   override readonly name = WRITE_CONFLICT_ERROR_NAME;
 
+  // A structural options type: `ErrorOptions` needs lib ES2022, which consumers
+  // targeting ES2020 do not load, and the published declaration would not compile.
   constructor(
     readonly rel: string,
-    options?: ErrorOptions,
+    options?: { cause?: unknown },
   ) {
     super(
       `Conditional write to ${rel} lost: the stored file is not the one expected`,
@@ -43,10 +45,13 @@ function nameOf(value: object): unknown {
  * Whether `error` is a lost conditional write. Decided by `name`, so an error
  * from the host's own class, from another copy of this package or from another
  * realm counts; a throwing `name` getter or a revoked proxy is not a conflict.
+ * Functions are read too: one with that `name` matches `WriteConflictLike`, so
+ * rejecting it would make the predicate's false branch lie.
  */
 export function isWriteConflictError(
   error: unknown,
 ): error is WriteConflictLike {
-  if (typeof error !== "object" || error === null) return false;
+  if (typeof error !== "object" && typeof error !== "function") return false;
+  if (error === null) return false;
   return nameOf(error) === WRITE_CONFLICT_ERROR_NAME;
 }

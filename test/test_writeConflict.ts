@@ -14,6 +14,12 @@ class HostOwnConflict extends Error {
   override name = WRITE_CONFLICT_ERROR_NAME;
 }
 
+function conflictNamedFunction(): object {
+  const conflict = () => undefined;
+  Object.defineProperty(conflict, "name", { value: WRITE_CONFLICT_ERROR_NAME });
+  return conflict;
+}
+
 function revokedProxy(): object {
   const { proxy, revoke } = Proxy.revocable({}, {});
   revoke();
@@ -24,6 +30,7 @@ const RECOGNISED: [string, unknown][] = [
   ["this package's class", new WriteConflictError(REL)],
   ["a host's own class with the name", new HostOwnConflict("lost")],
   ["a plain object with the name", { name: WRITE_CONFLICT_ERROR_NAME }],
+  ["a function with the name", conflictNamedFunction()],
   [
     "an error from another realm",
     runInNewContext(
@@ -40,6 +47,7 @@ const REJECTED: [string, unknown][] = [
   ["null", null],
   ["undefined", undefined],
   ["a number", 0],
+  ["a function with another name", () => undefined],
   [
     "a throwing name getter",
     Object.defineProperty({}, "name", {

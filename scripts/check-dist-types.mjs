@@ -2,7 +2,7 @@
 // ES module and from a CommonJS module, under moduleResolution node16, nodenext and bundler. The
 // published `.d.ts` once carried extensionless relative imports that node16/nodenext refuse, and one
 // `.d.ts` served to `require` made CommonJS consumers read ESM declarations; `yarn typecheck` checks
-// the source, never the shipped types. Run after `yarn build`.
+// the source, never the shipped types. Consumers compile against lib ES2020. Run after `yarn build`.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -61,7 +61,9 @@ function compile(resolution, surfaces) {
     const files = ["esm.mts", ...(resolution === "bundler" ? [] : ["cjs.cts"])];
     files.forEach((file) => writeFileSync(path.join(dir, file), consumerSource(surfaces)));
     const module = resolution === "bundler" ? "esnext" : resolution;
-    const compilerOptions = { module, moduleResolution: resolution, strict: true, noEmit: true, types: [], skipLibCheck: false };
+    // The oldest library a consumer is assumed to load: a declaration naming a newer global
+    // (`ErrorOptions` is ES2022) breaks every consumer below it, used or not.
+    const compilerOptions = { module, moduleResolution: resolution, target: "es2020", lib: ["es2020", "dom"], strict: true, noEmit: true, types: [], skipLibCheck: false };
     writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions, files }));
     execFileSync(process.execPath, [tsc, "-p", dir], { stdio: "inherit" });
     console.log(`[check-dist-types] OK — ${resolution} (${files.join(", ")})`);

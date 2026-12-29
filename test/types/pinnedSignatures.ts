@@ -180,13 +180,14 @@ export type SequenceKeeperIsPinned = Expect<
  */
 export type WriteIfIsPinned = Expect<
   IsExact<
-    FileOps["writeIf"],
-    | ((
+    Pick<FileOps, "writeIf">,
+    {
+      writeIf?(
         rel: string,
         content: string | Uint8Array,
         expect: WriteExpectation,
-      ) => Promise<{ sha256: string }>)
-    | undefined
+      ): Promise<{ sha256: string }>;
+    }
   >
 >;
 
@@ -197,6 +198,11 @@ export type WriteExpectationIsPinned = Expect<
 /** A conflict is recognised by name, whichever class or realm threw it. */
 export type WriteConflictNameIsPinned = Expect<
   IsExact<typeof WRITE_CONFLICT_ERROR_NAME, "WriteConflictError">
+>;
+
+/** Only `name` is promised: a host's own class need carry nothing else. */
+export type WriteConflictLikeIsPinned = Expect<
+  IsExact<WriteConflictLike, { readonly name: "WriteConflictError" }>
 >;
 
 export type IsWriteConflictErrorIsPinned = Expect<
@@ -212,7 +218,7 @@ export type DataRefIsPinned = Expect<
 
 /** A reference, never a render signal: optional, and only these two uses. */
 export type DataRefsIsPinned = Expect<
-  IsExact<ToolResult["dataRefs"], DataRefUse[] | undefined>
+  IsExact<Pick<ToolResult, "dataRefs">, { dataRefs?: DataRefUse[] }>
 >;
 
 export type DataRefUseIsPinned = Expect<
